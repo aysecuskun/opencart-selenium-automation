@@ -28,6 +28,7 @@
     <groupId>com.openai</groupId>
     <artifactId>openai-java</artifactId>
     <version>5.12.1</version>
+    <scope>test</scope>
 </dependency>
 
 <!-- Source: https://mvnrepository.com/artifact/org.testng/testng -->
