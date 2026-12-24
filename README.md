@@ -2,184 +2,143 @@
 
 ## Project Overview
 
-This project is a Selenium WebDriver automation framework developed using Java, Maven, and TestNG.
+This project is a Java-based Selenium WebDriver automation framework for the OpenCart e-commerce application. It uses Maven and TestNG and follows the Page Object Model (POM) to keep page interactions separate from test scenarios.
 
-The main goal of this project is to automate critical user flows of the OpenCart e-commerce application and demonstrate a maintainable test automation structure using the Page Object Model (POM).
-
-The automation coverage was developed incrementally, starting with authentication and product-related scenarios and progressing through basket, checkout, and order flows.
-
----
+The repository also includes an evidence-based, AI-assisted test failure analysis workflow. It reads Maven Surefire XML reports, validates the reported test counters against the parsed test cases, and sends only validated failed/error evidence to the OpenAI API.
 
 ## Technologies
 
-* Java
-* Selenium WebDriver
-* TestNG
-* Maven
-* Page Object Model (POM)
-* Git & GitHub
-* Eclipse IDE
-
----
+- Java
+- Selenium WebDriver
+- TestNG
+- Maven
+- Page Object Model (POM)
+- OpenAI Java SDK
+- Git & GitHub
 
 ## Project Structure
 
 ```text
 src/test/java
-│
+├── aiAnalysis
+│   ├── OpenAIConnectionTest.java
+│   ├── TestReport.java
+│   ├── TestReportReader.java
+│   ├── EvidenceValidator.java
+│   ├── FailureAnalyzer.java
+│   └── FailureAnalysisRunner.java
 ├── pages
-│   ├── HomePage.java
-│   ├── LoginPage.java
-│   ├── SearchPage.java
-│   ├── ProductPage.java
-│   ├── BasketPage.java
-│   └── CheckoutPage.java
-│
 ├── testBase
-│   └── BaseClass.java
-│
 └── testCases
-    ├── LoginTest.java
-    ├── SearchTest.java
-    ├── ProductTest.java
-    ├── CartTest.java
-    └── CheckoutTest.java
 ```
 
----
+## UI Automation Coverage
 
-## Test Scope
+The Selenium/TestNG suite covers the main OpenCart user journeys:
 
-### Authentication
+- Authentication: positive and negative login scenarios
+- Product and search: product search, product details, price/image checks
+- Basket: add product, quantity, removal, basket totals and empty basket
+- Checkout: page, address, shipping and payment validations
+- Order: end-to-end checkout and order completion scenarios
 
-* Login positive and negative scenarios
+The Page Object Model keeps locators and page actions in page classes. Test classes execute scenarios and assert expected behavior. TestNG DataProviders are used where multiple input sets are needed.
 
-### Product & Search
+## AI-Assisted Failure Analysis
 
-* Product search scenarios
-* Product details validation
-* Product price and image validation
-* Add product to basket
-* Successful add-to-basket message validation
-
-### Basket
-
-* Product validation
-* Quantity validation
-* Quantity update
-* Product removal
-* Basket total validation
-* Empty basket validation
-
-### Checkout
-
-* Checkout page validation
-* Shipping address validation
-* Required field validation
-* Shipping method validation
-* Payment method validation
-* Negative checkout scenarios
-
-### Order
-
-* End-to-end checkout flow
-* Order completion validation
-
----
-
-## Test Classification
-
-### Smoke Tests
-
-Smoke tests cover the main critical functionalities of the application:
-
-* Login
-* Product Search
-* Product Details
-* Add to Basket
-* Basket Access
-* Checkout
-* Order Completion
-
-### Regression Tests
-
-Regression coverage includes:
-
-* Login positive and negative scenarios
-* Search scenarios
-* Product validation
-* Basket operations
-* Checkout validation scenarios
-* Order flow
-
----
-
-## TestNG
-
-The project uses TestNG features such as:
-
-* `@Test`
-* `@BeforeMethod`
-* `@AfterMethod`
-* `@DataProvider`
-* Test Groups
-* TestNG XML
-* Parallel Test Execution
-
----
-
-## Automation Approach
-
-The Page Object Model is used to separate page elements and page actions from test cases.
-
-Page-specific locators and actions are maintained inside dedicated page classes, while test classes are responsible for executing scenarios and validating expected results.
-
-Test data is handled using TestNG `DataProvider` where appropriate, allowing the same test scenario to be executed with different input values.
-
-The framework also uses Selenium synchronization techniques and browser interaction methods to handle dynamic elements and page transitions.
-
----
-
-## Test Data
-
-Test scenarios and test data are maintained using Excel during the test design process.
-
-The Excel scenarios are used as a reference for organizing and implementing the automated test cases.
-
----
-
-## End-to-End Automation Flow
-
-The project covers the following main e-commerce flow:
+### Architecture
 
 ```text
-Login
-  ↓
-Search Product
-  ↓
-Product Details
-  ↓
-Add to Basket
-  ↓
-Basket
-  ↓
-Checkout
-  ↓
-Shipping Address
-  ↓
-Shipping Method
-  ↓
-Payment Method
-  ↓
-Order Completion
+Selenium / TestNG
+       |
+       v
+Maven Surefire XML reports
+       |
+       v
+TestReportReader
+       |
+       v
+EvidenceValidator
+       |
+       +---- validation mismatch ---> Stop (no AI request)
+       |
+       v
+FailureAnalyzer (OpenAI API)
+       |
+       v
+Markdown failure analysis report
 ```
 
----
+### How it works
+
+1. TestNG executes the automated tests through Maven Surefire.
+2. Surefire writes XML reports to `target/surefire-reports`.
+3. `TestReportReader` parses suite summaries and individual test-case outcomes.
+4. `EvidenceValidator` compares the declared test, failure, error and skipped counters with the parsed test cases.
+5. If validation fails, the workflow stops before making an OpenAI API request.
+6. If all tests pass, the OpenAI API is not called.
+7. If validated failures or errors exist, only those failure details are sent to the OpenAI API for analysis.
+8. The analysis is written to `target/ai-analysis/failure-analysis.md`.
+
+The AI output is advisory. It separates observed evidence from hypotheses and unknowns and suggests follow-up checks. It does not replace QA verification or make release decisions.
+
+### Configuration
+
+Set your OpenAI API key as an environment variable. Do not commit API keys to the repository.
+
+Windows Command Prompt:
+
+```bat
+set OPENAI_API_KEY=your_api_key
+```
+
+PowerShell:
+
+```powershell
+$env:OPENAI_API_KEY="your_api_key"
+```
+
+The integration uses the OpenAI Java SDK and the `GPT_6_2_SOL` model.
+
+### Run the tests
+
+Make sure the OpenCart application is running at the URL configured in `testBase/BaseClass.java`, then run:
+
+```bash
+mvn clean test
+```
+
+Surefire XML reports are generated under `target/surefire-reports`. If Maven reports test failures, the XML reports remain available for the separate analysis step.
+
+### Run the AI failure analysis
+
+From the project root:
+
+```bat
+mvn -DskipTests test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.mainClass=aiAnalysis.FailureAnalysisRunner -Dexec.classpathScope=test
+```
+
+The runner uses `target/surefire-reports` by default and writes the Markdown result to:
+
+```text
+target/ai-analysis/failure-analysis.md
+```
+
+Optional command-line arguments can override the reports directory and output file:
+
+```bat
+mvn -DskipTests test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.mainClass=aiAnalysis.FailureAnalysisRunner -Dexec.classpathScope=test -Dexec.args="target/surefire-reports target/ai-analysis/custom-report.md"
+```
+
+## Important Notes
+
+- The report reader currently targets Maven Surefire `TEST-*.xml` files.
+- Evidence validation is a gate: inconsistent counters prevent AI analysis.
+- Passing tests are not sent to the model.
+- Stack traces are limited before submission and common credential/email patterns are redacted, but report data should still be reviewed before sharing.
+- AI-generated explanations are hypotheses until confirmed through debugging and test evidence.
+- The OpenAI API key must be supplied through the environment and must never be committed.
 
 ## Project Status
 
-✅ Core automation flow completed from login to order completion.
-
-The project currently includes positive and negative functional scenarios across authentication, search, product, basket, and checkout functionalities.
-
-The framework will continue to be improved with additional automation concepts, reporting, CI/CD integration, API testing, and other practices as the project evolves.
+The Selenium automation suite and the Java OpenAI API connection are in place. The AI-assisted failure-analysis workflow adds structured report parsing, evidence validation, conditional model analysis, and a Markdown output report.
