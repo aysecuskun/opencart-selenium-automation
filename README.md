@@ -130,6 +130,16 @@ Optional command-line arguments can override the reports directory and output fi
 mvn -DskipTests test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.mainClass=aiAnalysis.FailureAnalysisRunner -Dexec.classpathScope=test -Dexec.args="target/surefire-reports target/ai-analysis/custom-report.md"
 ```
 
+## GitHub Actions Validation
+
+The GitHub Actions workflow currently runs a Maven compile validation with:
+
+```bash
+mvn --batch-mode -DskipTests test-compile
+```
+
+This checks that the Java production and test sources compile, but it does **not** execute the Selenium tests. The OpenCart application is currently hosted on the developer's local machine, so a standard GitHub-hosted runner cannot reach that local application. The full Selenium/TestNG suite and the subsequent AI failure analysis are therefore run locally. Running the browser suite automatically in CI will require a reachable test environment or a carefully configured self-hosted runner.
+
 ## Important Notes
 
 - The report reader currently targets Maven Surefire `TEST-*.xml` files.
