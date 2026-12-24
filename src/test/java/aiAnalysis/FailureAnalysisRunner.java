@@ -46,7 +46,9 @@ public class FailureAnalysisRunner {
                     + "## Analysis\n\n" + analysis + "\n";
         }
 
-        Files.createDirectories(outputFile.getParent());
+        if (outputFile.getParent() != null) {
+            Files.createDirectories(outputFile.getParent());
+        }
         Files.write(outputFile, markdown.getBytes(StandardCharsets.UTF_8));
         System.out.println("Report written to: " + outputFile.toAbsolutePath());
     }
