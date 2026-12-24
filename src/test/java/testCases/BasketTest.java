@@ -1,5 +1,7 @@
 package testCases;
 
+import java.math.BigDecimal;
+
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -61,7 +63,7 @@ public class BasketTest extends BaseClass{
 	        System.out.println(productName);
 	}
 	
-	 @Test(priority=2)         //sepette ki toplam tutarın doğru olduğunu bulan kod               
+	@Test(priority=2)         //sepette ki toplam tutarın doğru olduğunu bulan kod               
 	 public void verifyTotalPriceInBasket() {
 
 	     ProductPage productPage = new ProductPage(driver);
@@ -83,15 +85,25 @@ public class BasketTest extends BaseClass{
 
 	     String totalPrice = basketPage.getTotalPrice();
 
-	     double price = Double.parseDouble(productPrice.replace("$", ""));
+	     BigDecimal price = parsePrice(productPrice);
+	     BigDecimal actualTotal = parsePrice(totalPrice);
+	     BigDecimal expectedTotal = price.multiply(BigDecimal.valueOf(quantity));
 
-	     double actualTotal = Double.parseDouble(totalPrice.replace("$", ""));
-
-	     double expectedTotal = price * quantity;
-
-	     Assert.assertEquals(actualTotal,expectedTotal, 0.01);
+	     Assert.assertEquals(
+	         actualTotal.compareTo(expectedTotal),
+	         0,
+	         "Basket total should equal unit price multiplied by quantity."
+	     );
 	     
-		 System.out.println("sum total" +totalPrice);
+		 System.out.println("sum total: " + totalPrice);
+	 }
+
+	 private BigDecimal parsePrice(String priceText) {
+	     String normalizedPrice = priceText
+	         .replace("$", "")
+	         .replace(",", "")
+	         .trim();
+	     return new BigDecimal(normalizedPrice);
 	 }
 	 
 	 @Test(priority=3)

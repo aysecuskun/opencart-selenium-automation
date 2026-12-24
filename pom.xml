@@ -3,6 +3,11 @@
   <groupId>opencartV1</groupId>
   <artifactId>opencartV1</artifactId>
   <version>0.0.1-SNAPSHOT</version>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
   
   <dependencies>
 	 
@@ -28,6 +33,7 @@
     <groupId>com.openai</groupId>
     <artifactId>openai-java</artifactId>
     <version>5.12.1</version>
+    <scope>test</scope>
 </dependency>
 
 <!-- Source: https://mvnrepository.com/artifact/org.testng/testng -->
