@@ -23,6 +23,13 @@
     <scope>compile</scope>
 </dependency>
 
+
+<dependency>
+    <groupId>com.openai</groupId>
+    <artifactId>openai-java</artifactId>
+    <version>5.12.1</version>
+</dependency>
+
 <!-- Source: https://mvnrepository.com/artifact/org.testng/testng -->
 <dependency>
     <groupId>org.testng</groupId>
